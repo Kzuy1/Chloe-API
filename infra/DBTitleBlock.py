@@ -55,13 +55,20 @@ class DBTitleBlock:
             key = (row["PRN"], self._normalize_lin(row["LIN"]), row["ITESIN"])
             self.rows[key] = {field: row[field] for field in FIELDS}
 
-    # Busca do mais específico para o mais geral: PRN+LIN+ITESIN -> PRN+LIN -> PRN
+    # Busca do mais específico para o mais geral:
+    # PRN+LIN+ITESIN -> PRN+LIN+ITESIN sem sufixos (BO1-B8-N2 -> BO1-B8 -> BO1) -> PRN+LIN -> PRN
     def get_title_block(self, prn, lin, itesin):
         prn = self._normalize(prn)
         lin = self._normalize_lin(lin)
         itesin = self._normalize(itesin)
 
-        for key in ((prn, lin, itesin), (prn, lin, ""), (prn, "", "")):
+        parts = itesin.split("-") if itesin else []
+        itesin_candidates = ["-".join(parts[:size]) for size in range(len(parts), 0, -1)]
+
+        keys = [(prn, lin, candidate) for candidate in itesin_candidates]
+        keys += [(prn, lin, ""), (prn, "", "")]
+
+        for key in keys:
             if key in self.rows:
                 return self.rows[key]
 
