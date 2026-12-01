@@ -780,6 +780,18 @@ class Drawing:
                     self.error_drawing.add("ER38", f"{block['MARK']['value']} - {block['DESCL1']['value']}")
                     continue
 
+                # Verifica se a quantidade é um número inteiro, sem casa decimal
+                qty_value = str(block["QTY"]["value"]).strip()
+                if not re.fullmatch(r"\d+", qty_value):
+                    self.error_drawing.add(
+                        "ER39",
+                        f"{block['MARK']['value']} - "
+                        f"{block['DESCL1']['value']} - "
+                        f"QTY: Desenho={qty_value} | "
+                        f"Deve ser um número inteiro"
+                    )
+                    continue
+
                 article_by_block = self.db_articoli.normalize_article(article, block["QTY"]["value"], block_type)
 
                 for attribute, value in article_by_block.items():
